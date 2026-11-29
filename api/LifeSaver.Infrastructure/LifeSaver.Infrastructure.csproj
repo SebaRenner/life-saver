@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LifeSaver.Domain\LifeSaver.Domain.csproj" />
+	<ProjectReference Include="..\LifeSaver.Application\LifeSaver.Application.csproj" />
   </ItemGroup>
 
 </Project>

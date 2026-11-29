@@ -31,11 +31,11 @@ public class AuthController(IAuthService authService) : ControllerBase
       [FromBody] RegistrationRequest request,
       CancellationToken cancellationToken)
   {
-    var registerResult = await authService.RegisterAsync(request.Email, request.Password, cancellationToken);
+    var result = await authService.RegisterAsync(request.Email, request.Password, cancellationToken);
 
-    if (!registerResult.IdentityResult.Succeeded)
-      return BadRequest(registerResult.IdentityResult.Errors);
+    if (!result.Succeeded)
+      return BadRequest(result.Errors);
 
-    return Ok(new AuthResponse(registerResult.UserId!));
+    return Ok(new AuthResponse(result.UserId!));
   }
 }

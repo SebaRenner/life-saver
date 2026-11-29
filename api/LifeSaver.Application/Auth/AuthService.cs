@@ -1,63 +1,41 @@
 ﻿using LifeSaver.Domain.UserProfiles;
-using LifeSaver.Infrastructure;
-using Microsoft.AspNetCore.Identity;
 
 namespace LifeSaver.Application.Auth;
 
 public class AuthService : IAuthService
 {
-    private readonly AppDbContext _context;
+    private readonly ITransactionRunner _transactionRunner;
     private readonly IUserProfileRepository _userProfileRepository;
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly IUserManager _userManager;
 
     public AuthService(
-        AppDbContext context,
+        ITransactionRunner transactionRunner,
         IUserProfileRepository userProfileRepository,
-        UserManager<IdentityUser> userManager)
+        IUserManager userManager)
     {
-        _context = context;
+        _transactionRunner = transactionRunner;
         _userProfileRepository = userProfileRepository;
         _userManager = userManager;
     }
 
-    public async Task<LoginResult> LoginAsync(string email, string password, CancellationToken cancellationToken = default)
+    public Task<LoginResult> LoginAsync(string email, string password, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByEmailAsync(email);
-        if (user == null)
-            return LoginResult.Failure();
-
-        var passwordValid = await _userManager.CheckPasswordAsync(user, password);
-        if (!passwordValid)
-            return LoginResult.Failure();
-
-        return LoginResult.Success(user.Id);
+        return _userManager.ValidateCredentialsAsync(email, password, cancellationToken);
     }
 
-    public async Task<RegisterResult> RegisterAsync(string email, string password, CancellationToken cancellationToken = default)
+    public Task<RegisterResult> RegisterAsync(string email, string password, CancellationToken cancellationToken = default)
     {
-        using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-
-        try
+        return _transactionRunner.ExecuteAsync(async () =>
         {
-            var user = new IdentityUser { UserName = email, Email = email };
-            var result = await _userManager.CreateAsync(user, password);
+            var result = await _userManager.CreateUserAsync(email, password);
 
             if (!result.Succeeded)
-            {
-                return RegisterResult.Failure(result);
-            }
+                return result;
 
-            var profile = new UserProfile { UserId = user.Id };
+            var profile = new UserProfile { UserId = result.UserId! };
             await _userProfileRepository.SaveAsync(profile, cancellationToken);
 
-            await transaction.CommitAsync(cancellationToken);
-
-            return RegisterResult.Success(result, user.Id);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+            return result;
+        }, cancellationToken);
     }
 }
