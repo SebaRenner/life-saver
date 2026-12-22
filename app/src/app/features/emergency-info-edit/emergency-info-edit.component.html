@@ -1,7 +1,10 @@
 @if (isLoading()) {
-  <app-spinner />;
+  <app-spinner />
 } @else {
-  <h1>Enter your Emergency Information</h1>
+  <div class="header">
+    <h1>Enter your Emergency Information</h1>
+    <button matButton="outlined" type="button" (click)="onLogout()">Logout</button>
+  </div>
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="name-fields">
       <mat-form-field>

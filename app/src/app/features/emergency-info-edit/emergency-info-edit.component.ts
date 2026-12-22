@@ -17,6 +17,7 @@ import { format } from 'date-fns';
 import { SpinnerComponent } from '../../components/spinner/spinner.component';
 import { BloodType } from '../../models/blood-type.model';
 import { Prescription } from '../../models/prescription.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-emergency-info-edit',
@@ -40,6 +41,7 @@ export class EmergencyInfoEditComponent implements OnInit {
   private readonly stlService = inject(StlService);
   private readonly authStore = inject(AuthStore);
   private readonly userProfileService = inject(UserProfileService);
+  private readonly router = inject(Router);
 
   isLoading = signal(true);
 
@@ -124,6 +126,11 @@ export class EmergencyInfoEditComponent implements OnInit {
 
       this.userProfileService.update(userId!, updateRequest).subscribe();
     }
+  }
+
+  onLogout(): void {
+    this.authStore.logout();
+    this.router.navigate(['login']);
   }
 
   onExportStl(): void {
