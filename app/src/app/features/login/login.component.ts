@@ -1,4 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -15,6 +17,7 @@ import { AuthStore } from '../../store/auth.store';
 })
 export class LoginComponent {
   readonly loginForm: FormGroup;
+  readonly errorMessage = signal<string | null>(null);
 
   private readonly authService = inject(AuthService);
   private readonly authStore = inject(AuthStore);
@@ -25,14 +28,24 @@ export class LoginComponent {
       email: ['', Validators.required],
       password: ['', Validators.required],
     });
+
+    this.loginForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.errorMessage.set(null));
   }
 
   onSubmit() {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
-      this.authService.login(email, password).subscribe((response) => {
-        this.authStore.login(response.userId);
-        this.router.navigate(['edit']);
+      this.errorMessage.set(null);
+      this.authService.login(email, password).subscribe({
+        next: (response) => {
+          this.authStore.login(response.userId);
+          this.router.navigate(['edit']);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage.set(
+            err.status === 401 ? 'Invalid email or password.' : 'Something went wrong, please try again later.',
+          );
+        },
       });
     }
   }
