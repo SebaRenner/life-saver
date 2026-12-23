@@ -8,8 +8,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { HeaderComponent } from '../../components/header/header.component';
 import { AuthStore } from '../../store/auth.store';
-import { PASSWORD_MIN_LENGTH, passwordsMatch, passwordStrength } from '../../validators/password.validators';
+import {
+  PASSWORD_MIN_LENGTH,
+  passwordsMatch,
+  passwordStrength,
+} from '../../validators/password.validators';
 
 interface ApiAuthError {
   code: string;
@@ -18,7 +23,15 @@ interface ApiAuthError {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCheckboxModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    RouterLink,
+    HeaderComponent,
+  ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })
@@ -56,7 +69,8 @@ export class RegisterComponent {
           this.router.navigate(['edit']);
         },
         error: (err: HttpErrorResponse) => {
-          const apiErrors = err.status === 400 && Array.isArray(err.error) ? (err.error as ApiAuthError[]) : [];
+          const apiErrors =
+            err.status === 400 && Array.isArray(err.error) ? (err.error as ApiAuthError[]) : [];
           this.errorMessages.set(
             apiErrors.length
               ? apiErrors.map((e) => e.description)

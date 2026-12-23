@@ -7,11 +7,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../components/header/header.component';
 import { AuthStore } from '../../store/auth.store';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    RouterLink,
+    HeaderComponent,
+  ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
@@ -29,7 +37,9 @@ export class LoginComponent {
       password: ['', Validators.required],
     });
 
-    this.loginForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.errorMessage.set(null));
+    this.loginForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.errorMessage.set(null));
   }
 
   onSubmit() {
@@ -43,7 +53,9 @@ export class LoginComponent {
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage.set(
-            err.status === 401 ? 'Invalid email or password.' : 'Something went wrong, please try again later.',
+            err.status === 401
+              ? 'Invalid email or password.'
+              : 'Something went wrong, please try again later.',
           );
         },
       });
