@@ -1,10 +1,13 @@
-﻿using LifeSaver.Domain.Prescriptions;
+﻿using LifeSaver.Domain.EmergencyContacts;
+using LifeSaver.Domain.Prescriptions;
 
 namespace LifeSaver.Domain.UserProfiles;
 
 public class UserProfile
 {
     private readonly List<Prescription> _prescriptions = new();
+
+    private readonly List<EmergencyContact> _emergencyContacts = new();
 
     public required string UserId { get; init; }  // string because IdentityUser's Id is a string
 
@@ -18,6 +21,8 @@ public class UserProfile
 
     public IReadOnlyCollection<Prescription> Prescriptions => _prescriptions.AsReadOnly();
 
+    public IReadOnlyCollection<EmergencyContact> EmergencyContacts => _emergencyContacts.AsReadOnly();
+
     public void UpdateProfile(string? firstName, string? lastName, DateOnly? dateOfBirth, BloodType? bloodType)
     {
         FirstName = firstName;
@@ -30,5 +35,11 @@ public class UserProfile
     {
         _prescriptions.Clear();
         _prescriptions.AddRange(prescriptions);
+    }
+
+    public void SetEmergencyContacts(IEnumerable<EmergencyContact> emergencyContacts)
+    {
+        _emergencyContacts.Clear();
+        _emergencyContacts.AddRange(emergencyContacts);
     }
 }

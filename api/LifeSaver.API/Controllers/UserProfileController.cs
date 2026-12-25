@@ -40,7 +40,8 @@ public class UserProfileController(IUserProfileService userProfileService) : Con
             userProfileRequestBody.LastName,
             userProfileRequestBody.DateOfBirth,
             userProfileRequestBody.BloodType,
-            userProfileRequestBody.Prescriptions);
+            userProfileRequestBody.Prescriptions,
+            userProfileRequestBody.EmergencyContacts);
 
         var updatedUserProfile = await userProfileService.UpdateUserProfileAsync(command, cancellationToken);
 
