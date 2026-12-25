@@ -17,7 +17,7 @@ namespace LifeSaver.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -248,6 +248,42 @@ namespace LifeSaver.Infrastructure.Migrations
 
             modelBuilder.Entity("LifeSaver.Domain.UserProfiles.UserProfile", b =>
                 {
+                    b.OwnsMany("LifeSaver.Domain.EmergencyContacts.EmergencyContact", "EmergencyContacts", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<string>("PhoneNumber")
+                                .IsRequired()
+                                .HasMaxLength(30)
+                                .HasColumnType("character varying(30)");
+
+                            b1.Property<string>("Relationship")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)");
+
+                            b1.Property<string>("UserProfileUserId")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("UserProfileUserId");
+
+                            b1.ToTable("EmergencyContacts", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserProfileUserId");
+                        });
+
                     b.OwnsMany("LifeSaver.Domain.Prescriptions.Prescription", "Prescriptions", b1 =>
                         {
                             b1.Property<int>("Id")
@@ -323,6 +359,8 @@ namespace LifeSaver.Infrastructure.Migrations
                             b1.Navigation("DailySchedule")
                                 .IsRequired();
                         });
+
+                    b.Navigation("EmergencyContacts");
 
                     b.Navigation("Prescriptions");
                 });
