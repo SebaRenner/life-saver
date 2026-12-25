@@ -18,6 +18,7 @@ import { SpinnerComponent } from '../../components/spinner/spinner.component';
 import { BloodType } from '../../models/blood-type.model';
 import { Prescription } from '../../models/prescription.model';
 import { Router } from '@angular/router';
+import { EmergencyContact } from '../../models/emergency-contact.model';
 
 @Component({
   selector: 'app-emergency-info-edit',
@@ -51,6 +52,7 @@ export class EmergencyInfoEditComponent implements OnInit {
     dateOfBirth: [null as string | null],
     bloodType: [null as BloodType | null],
     prescriptions: this.fb.array([]),
+    emergencyContacts: this.fb.array([]),
   });
 
   existingPrescriptions: Prescription[] = [];
@@ -115,13 +117,14 @@ export class EmergencyInfoEditComponent implements OnInit {
   onSubmit(): void {
     if (this.form.valid) {
       const userId = this.authStore.userId();
-      const { firstName, lastName, dateOfBirth, bloodType, prescriptions } = this.form.value;
+      const { firstName, lastName, dateOfBirth, bloodType, prescriptions, emergencyContacts } = this.form.value;
       const updateRequest: UserProfileUpdateRequest = {
         firstName: firstName ?? undefined,
         lastName: lastName ?? undefined,
         dateOfBirth: dateOfBirth ? format(new Date(dateOfBirth), 'yyyy-MM-dd') : undefined,
         bloodType: bloodType ?? undefined,
         prescriptions: (prescriptions as Prescription[]) ?? [],
+        emergencyContacts: (emergencyContacts as EmergencyContact[]) ?? [],
       };
 
       this.userProfileService.update(userId!, updateRequest).subscribe();
