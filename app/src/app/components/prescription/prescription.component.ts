@@ -45,7 +45,7 @@ export class PrescriptionComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      const prescription = this.form.value as unknown as Prescription;
+      const prescription = this.form.value as Prescription;
       this.addPrescription.emit(prescription);
       this.form.disable();
     }

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { BloodTypeSelectComponent } from '../../components/blood-type-select/blood-type-select.component';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { EmergencyContactComponent } from '../../components/emergency-contact/emergency-contact.component';
 import { PrescriptionComponent } from '../../components/prescription/prescription.component';
 import { QrCodeService } from '../../services/qr-code.service';
 import { StlService } from '../../services/stl.service';
@@ -27,6 +28,7 @@ import { EmergencyContact } from '../../models/emergency-contact.model';
     BloodTypeSelectComponent,
     MatButton,
     PrescriptionComponent,
+    EmergencyContactComponent,
     MatFormFieldModule,
     MatInputModule,
     MatDatepickerModule,
@@ -58,6 +60,9 @@ export class EmergencyInfoEditComponent implements OnInit {
   existingPrescriptions: Prescription[] = [];
   newPrescriptionRows: number[] = [0];
 
+  existingEmergencyContacts: EmergencyContact[] = [];
+  newEmergencyContactRows: number[] = [0];
+
   get prescriptions(): FormArray {
     return this.form.get('prescriptions') as FormArray;
   }
@@ -82,8 +87,8 @@ export class EmergencyInfoEditComponent implements OnInit {
           this.prescriptions.push(this.createPrescriptionGroup(prescription));
         });
         
-        const contacts = userProfile.emergencyContacts ?? [];
-        (contacts).forEach((contact) => {
+        this.existingEmergencyContacts = userProfile.emergencyContacts ?? [];
+        this.existingEmergencyContacts.forEach((contact) => {
           this.emergencyContacts.push(this.createEmergencyContactGroup(contact));
         });
 
@@ -108,6 +113,22 @@ export class EmergencyInfoEditComponent implements OnInit {
     this.prescriptions.removeAt(formIndex);
   }
 
+  onEmergencyContactAdded(contact: EmergencyContact): void {
+    this.emergencyContacts.push(this.createEmergencyContactGroup(contact));
+    this.newEmergencyContactRows.push(this.newEmergencyContactRows.length);
+  }
+
+  onRemoveEmergencyContact(index: number): void {
+    this.existingEmergencyContacts.splice(index, 1);
+    this.emergencyContacts.removeAt(index);
+  }
+
+  onRemoveNewEmergencyContactRow(index: number): void {
+    const formIndex = this.existingEmergencyContacts.length + index;
+    this.newEmergencyContactRows.splice(index, 1);
+    this.emergencyContacts.removeAt(formIndex);
+  }
+
   private createPrescriptionGroup(prescription: Prescription): FormGroup {
     return this.fb.group({
       medicationName: [prescription.medicationName],
@@ -123,11 +144,11 @@ export class EmergencyInfoEditComponent implements OnInit {
     });
   }
 
-  private createEmergencyContactGroup(contact?: EmergencyContact): FormGroup {
+  private createEmergencyContactGroup(contact: EmergencyContact): FormGroup {
     return this.fb.group({
-      name: [contact?.name ?? '', [Validators.required, Validators.maxLength(200)]],
-      phoneNumber: [contact?.phoneNumber ?? '', [Validators.required, Validators.maxLength(30)]],
-      relationship: [contact?.relationship ?? null, Validators.maxLength(50)],
+      name: [contact.name],
+      phoneNumber: [contact.phoneNumber],
+      relationship: [contact.relationship],
     });
   }
 
