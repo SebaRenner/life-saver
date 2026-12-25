@@ -62,6 +62,10 @@ export class EmergencyInfoEditComponent implements OnInit {
     return this.form.get('prescriptions') as FormArray;
   }
 
+  get emergencyContacts(): FormArray {
+    return this.form.get('emergencyContacts') as FormArray;
+  }
+
   ngOnInit(): void {
     const userId = this.authStore.userId();
     if (userId) {
@@ -76,6 +80,11 @@ export class EmergencyInfoEditComponent implements OnInit {
         this.existingPrescriptions = userProfile.prescriptions ?? [];
         this.existingPrescriptions.forEach((prescription) => {
           this.prescriptions.push(this.createPrescriptionGroup(prescription));
+        });
+        
+        const contacts = userProfile.emergencyContacts ?? [];
+        (contacts).forEach((contact) => {
+          this.emergencyContacts.push(this.createEmergencyContactGroup(contact));
         });
 
         this.isLoading.set(false);
@@ -111,6 +120,14 @@ export class EmergencyInfoEditComponent implements OnInit {
         night: [prescription.dailySchedule.night],
       }),
       indication: [prescription.indication],
+    });
+  }
+
+  private createEmergencyContactGroup(contact?: EmergencyContact): FormGroup {
+    return this.fb.group({
+      name: [contact?.name ?? '', [Validators.required, Validators.maxLength(200)]],
+      phoneNumber: [contact?.phoneNumber ?? '', [Validators.required, Validators.maxLength(30)]],
+      relationship: [contact?.relationship ?? null, Validators.maxLength(50)],
     });
   }
 
