@@ -1,0 +1,26 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-form-field appearance="outline">
+    <mat-label>Name</mat-label>
+    <input matInput formControlName="name" [maxlength]="maxNameLength" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Phone number</mat-label>
+    <input matInput type="tel" formControlName="phoneNumber" [maxlength]="maxPhoneNumberLength" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Relationship</mat-label>
+    <input matInput formControlName="relationship" [maxlength]="maxRelationshipLength" placeholder="e.g. Spouse" />
+  </mat-form-field>
+
+  @if (!form.disabled) {
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+      Add
+    </button>
+  } @else {
+    <button mat-stroked-button color="warn" type="button" (click)="removeEmergencyContact.emit()">
+      Remove
+    </button>
+  }
+</form>

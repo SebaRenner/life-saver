@@ -45,6 +45,21 @@
       />
     }
 
+    <h2>Emergency Contacts</h2>
+    @for (contact of existingEmergencyContacts; track contact) {
+      <app-emergency-contact
+        [emergencyContact]="contact"
+        (removeEmergencyContact)="onRemoveEmergencyContact($index)"
+      />
+    }
+
+    @for (row of newEmergencyContactRows; track row) {
+      <app-emergency-contact
+        (addEmergencyContact)="onEmergencyContactAdded($event)"
+        (removeEmergencyContact)="onRemoveNewEmergencyContactRow($index)"
+      />
+    }
+
     <div class="actions">
       <button matButton="filled" type="submit" [disabled]="form.invalid">Save</button>
       <button matButton="outlined" type="button" (click)="onExportStl()">Export STL</button>
