@@ -46,6 +46,17 @@ Content-Type: application/json
       },
       "indication": "Acute onset of debugging-induced headache, likely caused by a missing semicolon"
     }
+  ],
+  "emergencyContacts": [
+    {
+      "name": "Erika Muster",
+      "phoneNumber": "+41 79 123 45 67",
+      "relationship": "Spouse"
+    },
+    {
+      "name": "Hans Beispiel",
+      "phoneNumber": "+41 79 765 43 21"
+    }
   ]
 }
 

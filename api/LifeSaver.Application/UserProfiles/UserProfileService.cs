@@ -27,6 +27,8 @@ public class UserProfileService : IUserProfileService
 
         existingProfile.SetPrescriptions(command.Prescriptions);
 
+        existingProfile.SetEmergencyContacts(command.EmergencyContacts);
+
         await _repository.SaveAsync(existingProfile, cancellationToken);
 
         return existingProfile;
