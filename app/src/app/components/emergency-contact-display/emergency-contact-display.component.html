@@ -1,0 +1,14 @@
+<div class="contact">
+  <div class="info">
+    <div class="top">
+      <span class="name">{{ contact().name }}</span>
+      @if (contact().relationship) {
+        <span class="relationship">{{ contact().relationship }}</span>
+      }
+    </div>
+    <span class="phone">{{ contact().phoneNumber }}</span>
+  </div>
+  <a class="call" [href]="telLink()" [attr.aria-label]="'Call ' + contact().name">
+    <mat-icon>call</mat-icon>
+  </a>
+</div>
