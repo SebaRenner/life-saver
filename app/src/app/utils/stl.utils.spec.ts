@@ -34,7 +34,7 @@ describe('StlUtils', () => {
       // Arrange
       const originalMatrix = [[true], [true, true], [true, false, true]];
 
-      const expectedBaseLayer = [[false], [false, false], [false, false, false]];
+      const expectedBaseLayer = [[true], [true, true], [true, true, true]];
 
       // Act
       const result = createBaseLayer(originalMatrix);

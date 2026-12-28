@@ -13,16 +13,17 @@ import { invertMatrix, matrixToTriangles } from '../utils/geometry.utils';
 })
 export class StlService {
   generateStlFile(matrix: boolean[][]): { black: Blob; white: Blob } {
-    const quietZoneSize = 2;
+    const quietZoneSize = 4;
 
     const paddedMatrix = addQuietZone(matrix, quietZoneSize);
 
     const baseLayer = createBaseLayer(paddedMatrix);
 
-    const matrix3D = construct3DMatrix(paddedMatrix, baseLayer);
 
-    const blackTriangles = matrixToTriangles(matrix3D);
-    const whiteTriangles = matrixToTriangles(invertMatrix(matrix3D));
+    const whiteMatrix3D = construct3DMatrix(invertMatrix(paddedMatrix), baseLayer);
+    const blackMatrix3D = construct3DMatrix(paddedMatrix, invertMatrix(baseLayer));
+    const whiteTriangles = matrixToTriangles(whiteMatrix3D);
+    const blackTriangles = matrixToTriangles(blackMatrix3D);
 
     const blackStl = trianglesToStl(blackTriangles);
     const whiteStl = trianglesToStl(whiteTriangles);
