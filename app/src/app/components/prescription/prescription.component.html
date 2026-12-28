@@ -1,4 +1,4 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()">
+<div class="row" [formGroup]="form">
   <div class="mandatory-fields">
     <mat-form-field appearance="outline">
       <mat-label>Medication name</mat-label>
@@ -54,13 +54,7 @@
     </textarea>
   </mat-form-field>
   
-  @if (!form.disabled) {
-    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-      Add
-    </button>
-  } @else {
-    <button mat-stroked-button color="warn" type="button" (click)="removePrescription.emit()">
-      Remove
-    </button>
-  }
-</form>
+  <button mat-stroked-button color="warn" type="button" (click)="removePrescription.emit()">
+    Remove
+  </button>
+</div>

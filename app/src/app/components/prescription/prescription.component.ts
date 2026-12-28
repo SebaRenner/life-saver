@@ -1,5 +1,14 @@
-import { Component, inject, input, OnInit, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, forwardRef, inject, output } from '@angular/core';
+import {
+  ControlValueAccessor,
+  FormBuilder,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validator,
+  Validators,
+} from '@angular/forms';
 import { DosageUnit, DosageUnitLabels, Prescription } from '../../models/prescription.model';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,18 +20,20 @@ import { MatSelectModule } from '@angular/material/select';
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButton],
   templateUrl: './prescription.component.html',
   styleUrl: './prescription.component.scss',
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PrescriptionComponent), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => PrescriptionComponent), multi: true },
+  ],
 })
-export class PrescriptionComponent implements OnInit {
+export class PrescriptionComponent implements ControlValueAccessor, Validator {
   private readonly fb = inject(FormBuilder);
   protected readonly maxIndicationLength = 400;
   protected readonly dosageUnits = Object.values(DosageUnit);
   protected readonly dosageUnitLabels = DosageUnitLabels;
 
-  prescription = input<Prescription>();
-  addPrescription = output<Prescription>();
   removePrescription = output<void>();
 
-  form = this.fb.group({
+  protected readonly form = this.fb.group({
     medicationName: [null as string | null, Validators.required],
     dosageAmount: [null as number | null, Validators.required],
     dosageUnit: [null as DosageUnit | null, Validators.required],
@@ -35,19 +46,27 @@ export class PrescriptionComponent implements OnInit {
     indication: [null as string | null, Validators.maxLength(this.maxIndicationLength)],
   });
 
-  ngOnInit(): void {
-    const prescription = this.prescription();
-    if (prescription) {
-      this.form.patchValue(prescription);
-      this.form.disable();
+  // =============================================
+  // ControlValueAccessor
+  // =============================================
+
+  writeValue(value: Prescription | null): void {
+    if (value) {
+      this.form.patchValue(value, { emitEvent: false });
     }
   }
 
-  onSubmit(): void {
-    if (this.form.valid) {
-      const prescription = this.form.value as Prescription;
-      this.addPrescription.emit(prescription);
-      this.form.disable();
-    }
+  registerOnChange(fn: (value: Prescription) => void): void {
+    this.form.valueChanges.subscribe((value) => fn(value as Prescription));
+  }
+
+  registerOnTouched(): void {}
+
+  // =============================================
+  // Validator
+  // =============================================
+
+  validate(): ValidationErrors | null {
+    return this.form.valid ? null : { invalidPrescription: true };
   }
 }

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { BloodTypeSelectComponent } from '../../components/blood-type-select/blood-type-select.component';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { EmergencyContactComponent } from '../../components/emergency-contact/emergency-contact.component';
 import { PrescriptionComponent } from '../../components/prescription/prescription.component';
@@ -53,22 +53,16 @@ export class EmergencyInfoEditComponent implements OnInit {
     lastName: [null as string | null, Validators.maxLength(100)],
     dateOfBirth: [null as string | null],
     bloodType: [null as BloodType | null],
-    prescriptions: this.fb.array([]),
-    emergencyContacts: this.fb.array([]),
+    prescriptions: this.fb.array<FormControl<Prescription | null>>([]),
+    emergencyContacts: this.fb.array<FormControl<EmergencyContact | null>>([]),
   });
 
-  existingPrescriptions: Prescription[] = [];
-  newPrescriptionRows: number[] = [0];
-
-  existingEmergencyContacts: EmergencyContact[] = [];
-  newEmergencyContactRows: number[] = [0];
-
-  get prescriptions(): FormArray {
-    return this.form.get('prescriptions') as FormArray;
+  get prescriptions(): FormArray<FormControl<Prescription | null>> {
+    return this.form.controls.prescriptions;
   }
 
-  get emergencyContacts(): FormArray {
-    return this.form.get('emergencyContacts') as FormArray;
+  get emergencyContacts(): FormArray<FormControl<EmergencyContact | null>> {
+    return this.form.controls.emergencyContacts;
   }
 
   ngOnInit(): void {
@@ -82,74 +76,28 @@ export class EmergencyInfoEditComponent implements OnInit {
           bloodType: userProfile.bloodType,
         });
 
-        this.existingPrescriptions = userProfile.prescriptions ?? [];
-        this.existingPrescriptions.forEach((prescription) => {
-          this.prescriptions.push(this.createPrescriptionGroup(prescription));
-        });
-        
-        this.existingEmergencyContacts = userProfile.emergencyContacts ?? [];
-        this.existingEmergencyContacts.forEach((contact) => {
-          this.emergencyContacts.push(this.createEmergencyContactGroup(contact));
-        });
+        userProfile.prescriptions?.forEach((prescription) => this.addPrescription(prescription));
+        userProfile.emergencyContacts?.forEach((contact) => this.addEmergencyContact(contact));
 
         this.isLoading.set(false);
       });
     }
   }
 
-  onPrescriptionAdded(prescription: Prescription): void {
-    this.prescriptions.push(this.createPrescriptionGroup(prescription));
-    this.newPrescriptionRows.push(this.newPrescriptionRows.length);
+  addPrescription(prescription: Prescription | null = null): void {
+    this.prescriptions.push(this.fb.control(prescription, Validators.required));
   }
 
-  onRemovePrescription(index: number): void {
-    this.existingPrescriptions.splice(index, 1);
+  removePrescription(index: number): void {
     this.prescriptions.removeAt(index);
   }
 
-  onRemoveNewPrescriptionRow(index: number): void {
-    const formIndex = this.existingPrescriptions.length + index;
-    this.newPrescriptionRows.splice(index, 1);
-    this.prescriptions.removeAt(formIndex);
+  addEmergencyContact(contact: EmergencyContact | null = null): void {
+    this.emergencyContacts.push(this.fb.control(contact, Validators.required));
   }
 
-  onEmergencyContactAdded(contact: EmergencyContact): void {
-    this.emergencyContacts.push(this.createEmergencyContactGroup(contact));
-    this.newEmergencyContactRows.push(this.newEmergencyContactRows.length);
-  }
-
-  onRemoveEmergencyContact(index: number): void {
-    this.existingEmergencyContacts.splice(index, 1);
+  removeEmergencyContact(index: number): void {
     this.emergencyContacts.removeAt(index);
-  }
-
-  onRemoveNewEmergencyContactRow(index: number): void {
-    const formIndex = this.existingEmergencyContacts.length + index;
-    this.newEmergencyContactRows.splice(index, 1);
-    this.emergencyContacts.removeAt(formIndex);
-  }
-
-  private createPrescriptionGroup(prescription: Prescription): FormGroup {
-    return this.fb.group({
-      medicationName: [prescription.medicationName],
-      dosageAmount: [prescription.dosageAmount],
-      dosageUnit: [prescription.dosageUnit],
-      dailySchedule: this.fb.group({
-        morning: [prescription.dailySchedule.morning],
-        afternoon: [prescription.dailySchedule.afternoon],
-        evening: [prescription.dailySchedule.evening],
-        night: [prescription.dailySchedule.night],
-      }),
-      indication: [prescription.indication],
-    });
-  }
-
-  private createEmergencyContactGroup(contact: EmergencyContact): FormGroup {
-    return this.fb.group({
-      name: [contact.name],
-      phoneNumber: [contact.phoneNumber],
-      relationship: [contact.relationship],
-    });
   }
 
   onSubmit(): void {
