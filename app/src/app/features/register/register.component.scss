@@ -7,11 +7,15 @@
   padding-top: 2rem;
 }
 
+form,
+.disclaimer {
+  width: min(20rem, 100%);
+}
+
 form {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: min(20rem, 100%);
 }
 
 .form-error {
@@ -25,4 +29,33 @@ ul.form-error {
 
 mat-checkbox {
   margin-bottom: 1.25rem;
+}
+
+.disclaimer {
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border-left: 0.25rem solid var(--mat-sys-outline);
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface);
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  a {
+    color: var(--mat-sys-primary);
+    font-weight: 500;
+  }
 }
